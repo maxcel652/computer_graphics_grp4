@@ -53,23 +53,14 @@ def draw_line(canvas, x0, y0, x1, y1, colour, pattern=0b11111111, width=1):
 
     dx = abs(x1 - x0)
     dy = abs(y1 - y0)
-    if dx >= dy:
-        shallow = True
-    else:
-        shallow = False
+    shallow = dx >= dy                # True: step along x, thicken along y
 
     start = -(width // 2)
-    offsets = []
-    for i in range(width):
-        offsets.append(start + i)
+    offsets = [start + i for i in range(width)]
 
     k = 0
     for (x, y) in pixels:
-        position = k % 8
-        bit_place = 7 - position
-        shifted = pattern >> bit_place
-        bit = shifted & 1
-
+        bit = (pattern >> (7 - k % 8)) & 1   # k-th bit of the repeating pattern
         if bit == 1:
             for offset in offsets:
                 if shallow:

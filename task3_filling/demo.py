@@ -16,7 +16,6 @@ from task3_filling.fill import (
 # Polygon definitions
 STAR_VERTICES = [(10, 0), (16, 18), (1, 7), (19, 7), (4, 18)]
 
-# RECTANGLE_VERTICES = [(2, 2), (8, 2), (8, 6), (2, 6)]
 
 
 def _draw_line_segment(canvas, x_start, y_start, x_end, y_end, color):
@@ -74,11 +73,6 @@ def main():
         for x_coordinate, y_coordinate in STAR_VERTICES
     ]
 
-    # scaled_rectangle_vertices = [
-    #     (x_coordinate * 20, y_coordinate * 20)
-    #     for x_coordinate, y_coordinate in RECTANGLE_VERTICES
-    # ]
-
     # Verify the star filling rules
 
     even_odd_filled_pixels = scanline_fill_pixels(
@@ -102,75 +96,6 @@ def main():
 
     print("(10, 9) in non-zero fill:",
           (10, 9) in non_zero_filled_pixels)
-
-
-    # # --------------------------------------------------
-    # # Rectangle filling tests
-    # # --------------------------------------------------
-
-    # rectangle_even_odd_pixels = scanline_fill_pixels(
-    #     RECTANGLE_VERTICES, EVEN_ODD
-    # )
-
-    # rectangle_non_zero_pixels = scanline_fill_pixels(
-    #     RECTANGLE_VERTICES, NON_ZERO
-    # )
-
-    # print("\nRECTANGLE TEST")
-
-    # print("Even-Odd filled pixels:",
-    #       len(rectangle_even_odd_pixels))
-
-    # print("Non-Zero filled pixels:",
-    #       len(rectangle_non_zero_pixels))
-
-    # print("Even-Odd equals Non-Zero:",
-    #       rectangle_even_odd_pixels == rectangle_non_zero_pixels)
-
-    # print("Point (5, 4) filled:",
-    #       (5, 4) in rectangle_even_odd_pixels)
-
-    # print("Point (10, 4) filled:",
-    #       (10, 4) in rectangle_even_odd_pixels)
-
-
-    # # --------------------------------------------------
-    # # Draw solid rectangle
-    # # --------------------------------------------------
-
-    # rectangle_canvas = Canvas(220, 180)
-
-    # fill_polygon(
-    #     rectangle_canvas,
-    #     scaled_rectangle_vertices,
-    #     RED,
-    #     rule=EVEN_ODD,
-    #     pattern=solid
-    # )
-
-    # rectangle_canvas.save("output/task3_rectangle.png")
-    # print("saved output/task3_rectangle.png")
-
-
-    # # --------------------------------------------------
-    # # Draw checkerboard rectangle
-    # # --------------------------------------------------
-
-    # rectangle_checkerboard_canvas = Canvas(220, 180)
-
-    # fill_polygon(
-    #     rectangle_checkerboard_canvas,
-    #     scaled_rectangle_vertices,
-    #     BLUE,
-    #     rule=NON_ZERO,
-    #     pattern=checkerboard
-    # )
-
-    # rectangle_checkerboard_canvas.save(
-    #     "output/task3_rectangle_checkerboard.png"
-    # )
-
-    # print("saved output/task3_rectangle_checkerboard.png")
 
 
     # --------------------------------------------------

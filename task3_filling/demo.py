@@ -11,8 +11,19 @@ from task3_filling.fill import (
     span_seed_fill,
     winding_number,
 )
+from task1_lines.lines import draw_line
 
 STAR = [(10, 0), (16, 18), (1, 7), (19, 7), (4, 18)]
+
+
+def draw_canvas_border(canvas):
+    """Draw a visible border around the whole output canvas."""
+    right = canvas.width - 1
+    top = canvas.height - 1
+    draw_line(canvas, 0, 0, right, 0, BLACK)
+    draw_line(canvas, right, 0, right, top, BLACK)
+    draw_line(canvas, right, top, 0, top, BLACK)
+    draw_line(canvas, 0, top, 0, 0, BLACK)
 
 
 def _draw_segment(canvas, x0, y0, x1, y1, colour):
@@ -59,6 +70,7 @@ def main():
     for rule in (EVEN_ODD, NON_ZERO):
         c = Canvas(420, 400)
         fill_polygon(c, big_star, RED, rule=rule, pattern=solid)
+        draw_canvas_border(c)
         out_path = f"output/task3_star_{rule}.png"
         c.save(out_path)
         print(f"saved {out_path}")
@@ -66,12 +78,14 @@ def main():
     # 3. Checkerboard pattern fill (non-zero)
     c_chk = Canvas(420, 400)
     fill_polygon(c_chk, big_star, BLUE, rule=NON_ZERO, pattern=checkerboard)
+    draw_canvas_border(c_chk)
     c_chk.save("output/task3_star_checkerboard.png")
     print("saved output/task3_star_checkerboard.png")
 
     # 4. Diagonal hatching pattern fill (non-zero)
     c_hatch = Canvas(420, 400)
     fill_polygon(c_hatch, big_star, GREEN, rule=NON_ZERO, pattern=hatching)
+    draw_canvas_border(c_hatch)
     c_hatch.save("output/task3_star_hatching.png")
     print("saved output/task3_star_hatching.png")
 
@@ -85,6 +99,7 @@ def main():
     _draw_closed_poly(c_seed, outer_u, BLACK)
     _draw_closed_poly(c_seed, inner_island, BLACK)
     span_seed_fill(c_seed, 100, 90, BLUE)
+    draw_canvas_border(c_seed)
     c_seed.save("output/task3_span_seed_fill.png")
     print("saved output/task3_span_seed_fill.png")
 

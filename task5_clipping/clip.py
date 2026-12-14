@@ -1,24 +1,14 @@
-"""Task 5 - Clipping and viewports (6 marks). Print region codes and intermediate polygons."""
+"""Compatibility exports for the Task 5 clipping algorithms."""
 
-# Region code bit order: TOP BOTTOM RIGHT LEFT, e.g. left only = "0001"
+from task5_clipping.line_clipping import cohen_sutherland
+from task5_clipping.polygon_clipping import sutherland_hodgman
+from task5_clipping.region import clip_point, region_code
+from task5_clipping.viewport import window_to_viewport
 
-def region_code(x, y, window):
-    """window = (xmin, ymin, xmax, ymax). Return string like '1010'."""
-    raise NotImplementedError
-
-def cohen_sutherland(x0, y0, x1, y1, window, verbose=False):
-    """Return clipped ((x0,y0),(x1,y1)) or None if rejected. Print codes when verbose.
-    Window (10,10,30,25): (5,15)-(35,30) -> (10,17.5)-(25,25); (0,0)-(8,30) rejected."""
-    raise NotImplementedError
-
-def sutherland_hodgman(polygon, window, verbose=False):
-    """Return clipped polygon (list of points). Print each intermediate polygon.
-    Triangle (15,5),(35,20),(20,30) -> hexagon (see tests)."""
-    raise NotImplementedError
-
-def clip_point(x, y, window):
-    raise NotImplementedError
-
-def window_to_viewport(window, viewport):
-    """Return a 3x3 matrix (use task4 matrix module) mapping window -> viewport."""
-    raise NotImplementedError
+__all__ = [
+    "region_code",
+    "cohen_sutherland",
+    "sutherland_hodgman",
+    "clip_point",
+    "window_to_viewport",
+]

@@ -21,10 +21,8 @@ from task6_plotter.chart_style import (
 
 
 def draw_grid(canvas, plot_area, transform, tick_step, y_max):
-    # Read the plot area's pixel edges.
     left, bottom, right, top = plot_area
 
-    # Draw horizontal dotted grid lines for each y tick.
     tick = 0.0
     while tick <= y_max + tick_step * 1e-9:
         y = round(apply(transform, (0, tick))[1])
@@ -42,14 +40,11 @@ def draw_grid(canvas, plot_area, transform, tick_step, y_max):
 
 
 def draw_axes_and_labels(canvas, labels, plot_area, transform, tick_step, y_max):
-    # Read the plot area's pixel edges.
     left, bottom, right, top = plot_area
 
-    # Draw the solid x and y axes.
     draw_line(canvas, left, bottom, right, bottom, AXIS_COLOUR, pattern=0b11111111, width=1)
     draw_line(canvas, left, bottom, left, top, AXIS_COLOUR, pattern=0b11111111, width=1)
 
-    # Draw y-axis tick marks and their number labels.
     tick = 0.0
     while tick <= y_max + tick_step * 1e-9:
         y = round(apply(transform, (0, tick))[1])
@@ -59,12 +54,10 @@ def draw_axes_and_labels(canvas, labels, plot_area, transform, tick_step, y_max)
         draw_text(canvas, max(0, tick_x), y - 3, tick_text, AXIS_COLOUR)
         tick += tick_step
 
-    # Find how many category labels fit without crowding each other.
     slot_width = (right - left) / len(labels)
     widest_label = max(text_width(label) for label in labels)
     label_step = max(1, math.ceil((widest_label + 6) / slot_width))
 
-    # Draw a tick for every row and a label at readable intervals.
     for index, label in enumerate(labels):
         x = round(apply(transform, (index + 0.5, 0))[0])
         draw_line(canvas, x, bottom - 5, x, bottom, AXIS_COLOUR, pattern=0b11111111, width=1)
@@ -72,30 +65,25 @@ def draw_axes_and_labels(canvas, labels, plot_area, transform, tick_step, y_max)
             label_x = x - text_width(label) // 2
             draw_text(canvas, clamp_text_x(label_x, label, canvas), bottom - 21, label, AXIS_COLOUR)
 
-    # Add the two axis titles.
     draw_text(canvas, 12, top + 18, "Value (mm)", AXIS_COLOUR)
     draw_text(canvas, (canvas.width - text_width("Category")) // 2, 34, "Category", AXIS_COLOUR)
 
-    # Add a chart title at the top of the canvas.
     title = "Values by Category"
     title_x = (canvas.width - text_width(title)) // 2
     draw_text(canvas, clamp_text_x(title_x, title, canvas), canvas.height - 26, title, AXIS_COLOUR)
 
 
 def draw_legend(canvas):
-    # Place the legend above and to the right of the plot.
     left = canvas.width - 245
     bottom = canvas.height - 100
     right = left + 220
     top = canvas.height - 30
 
-    # Draw the legend border.
     draw_line(canvas, left, bottom, right, bottom, AXIS_COLOUR, pattern=0b11111111, width=1)
     draw_line(canvas, right, bottom, right, top, AXIS_COLOUR, pattern=0b11111111, width=1)
     draw_line(canvas, right, top, left, top, AXIS_COLOUR, pattern=0b11111111, width=1)
     draw_line(canvas, left, top, left, bottom, AXIS_COLOUR, pattern=0b11111111, width=1)
 
-    # Split the bar swatch into checkerboard and hatching samples.
     swatch_left = left + 10
     swatch_mid = left + 24
     swatch_right = left + 38
@@ -117,7 +105,6 @@ def draw_legend(canvas):
     fill_polygon(canvas, hatch, BAR_COLOUR, pattern=hatching)
     draw_text(canvas, left + 47, bottom + 47, "Bars", AXIS_COLOUR)
 
-    # Draw a dashed line and a circle for the line-series sample.
     sample_y = bottom + 19
     draw_line(
         canvas,
@@ -132,5 +119,4 @@ def draw_legend(canvas):
     fill_circle(canvas, left + 24, sample_y, 3, MARKER_COLOUR)
     draw_text(canvas, left + 47, bottom + 14, "Line", AXIS_COLOUR)
 
-    # Return the legend bounds for inspection.
     return (left, bottom, right, top)

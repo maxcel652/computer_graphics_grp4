@@ -1,4 +1,4 @@
-"""Task 1 - Styled lines (5 marks). Integer arithmetic ONLY in Bresenham."""
+"""Bresenham line rasterization and styled line drawing."""
 
 
 def bresenham(x0, y0, x1, y1, verbose=False):
@@ -8,28 +8,28 @@ def bresenham(x0, y0, x1, y1, verbose=False):
     pixels: list of (x, y) from the start point to the end point.
     Only whole-number additions, subtractions and comparisons are used.
     """
-    dx = abs(x1 - x0)                 # distance across (always positive)
-    dy = abs(y1 - y0)                 # distance up/down (always positive)
-    sx = 1 if x1 > x0 else -1         # direction in x: +1 right, -1 left
-    sy = 1 if y1 > y0 else -1         # direction in y: +1 up, -1 down
+    dx = abs(x1 - x0)
+    dy = abs(y1 - y0)
+    sx = 1 if x1 > x0 else -1
+    sy = 1 if y1 > y0 else -1
 
     x, y = x0, y0
     pixels = [(x, y)]
     params = []
 
-    if dx >= dy:                      # shallow line: x is the major axis
-        p = 2 * dy - dx               # p0
+    if dx >= dy:
+        p = 2 * dy - dx
         for _ in range(dx):
             params.append(p)
-            if p >= 0:                # tie (p = 0) goes up, as the test needs
+            if p >= 0:                # Keep the tie-break consistent across octants.
                 y += sy
-                p += 2 * dy - 2 * dx  # const2
+                p += 2 * dy - 2 * dx
             else:
-                p += 2 * dy           # const1
+                p += 2 * dy
             x += sx
             pixels.append((x, y))
-    else:                             # steep line: y is the major axis
-        p = 2 * dx - dy               # roles of x and y swapped
+    else:
+        p = 2 * dx - dy
         for _ in range(dy):
             params.append(p)
             if p >= 0:
@@ -53,14 +53,14 @@ def draw_line(canvas, x0, y0, x1, y1, colour, pattern=0b11111111, width=1):
 
     dx = abs(x1 - x0)
     dy = abs(y1 - y0)
-    shallow = dx >= dy                # True: step along x, thicken along y
+    shallow = dx >= dy
 
     start = -(width // 2)
     offsets = [start + i for i in range(width)]
 
     k = 0
     for (x, y) in pixels:
-        bit = (pattern >> (7 - k % 8)) & 1   # k-th bit of the repeating pattern
+        bit = (pattern >> (7 - k % 8)) & 1
         if bit == 1:
             for offset in offsets:
                 if shallow:

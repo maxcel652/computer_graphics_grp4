@@ -1,15 +1,7 @@
-"""Solar system animation, >= 36 frames. Sun at centre, planet orbits sun,
-moon orbits planet - using a hierarchy of transformations and YOUR ellipse/fill functions.
+"""Render a sun, planet, and moon using hierarchical 2D transforms.
 
-The hierarchy (a "scene graph"). Each body has a LOCAL frame; a child's frame is
-its parent's frame times its own motion, so the moon automatically follows the planet:
-
-    sun_frame    = T(cx, cy)                                  centre of the picture
-    planet_frame = sun_frame    . R(planet_angle) . T(PLANET_ORBIT, 0)
-    moon_frame   = planet_frame . R(moon_angle)   . T(MOON_ORBIT, 0)
-
-A body is a unit circle (radius 1, centre 0,0) drawn with  frame . S(r, r).
-Bodies are filled with Task 3 fill_polygon, orbits are drawn with Task 2 draw_ellipse.
+Each body inherits its parent's frame, so the moon follows the planet.
+Bodies use Task 3 polygon filling and Task 2 ellipse drawing.
 """
 import math
 import os
@@ -28,13 +20,12 @@ ORBIT_COLOUR = (90, 90, 120)
 
 SUN_R, PLANET_R, MOON_R = 40, 16, 6
 PLANET_ORBIT, MOON_ORBIT = 140, 32
-MOON_TURNS_PER_YEAR = 4          # moon goes round the planet 4 times per planet orbit
+MOON_TURNS_PER_YEAR = 4
 
 UNIT_CIRCLE = [(math.cos(2 * math.pi * k / 48), math.sin(2 * math.pi * k / 48))
                for k in range(48)]
 
 
-# ---------------------------------------------------------------- the hierarchy
 def frames_at(t):
     """t in [0, 1) = fraction of one planet year. Returns the three local frames."""
     planet_angle = 2 * math.pi * t
@@ -50,7 +41,6 @@ def body_polygon(frame, radius):
     return apply_all(compose(frame, scaling(radius, radius)), UNIT_CIRCLE)
 
 
-# ---------------------------------------------------------------- drawing
 def _draw_orbit(canvas, centre, radius):
     try:
         from task2_ellipses.ellipse import draw_ellipse
@@ -73,8 +63,8 @@ def draw_frame(t):
     sun_c = apply(sun_frame, (0, 0))
     planet_c = apply(planet_frame, (0, 0))
 
-    _draw_orbit(canvas, sun_c, PLANET_ORBIT)      # planet's path around the sun
-    _draw_orbit(canvas, planet_c, MOON_ORBIT)     # moon's path around the planet
+    _draw_orbit(canvas, sun_c, PLANET_ORBIT)
+    _draw_orbit(canvas, planet_c, MOON_ORBIT)
     _fill_body(canvas, body_polygon(sun_frame, SUN_R), SUN_COLOUR)
     _fill_body(canvas, body_polygon(planet_frame, PLANET_R), PLANET_COLOUR)
     _fill_body(canvas, body_polygon(moon_frame, MOON_R), MOON_COLOUR)
@@ -93,16 +83,11 @@ def render_frames(n_frames=36, out_dir="output/frames"):
         path = os.path.join(out_dir, f"solar_{i:03d}.png")
         canvas.save(path)
         images.append(canvas._img)
-    # Pillow only SAVES the frames we drew as an animated GIF (allowed: saving).
     gif = os.path.join(os.path.dirname(out_dir.rstrip("/")) or ".", "task4_solar.gif")
     images[0].save(gif, save_all=True, append_images=images[1:], duration=80, loop=0)
     print(f"Saved {n_frames} frames to {out_dir}/ and the animation to {gif}")
 
 
-# ---------------------------------------------------------------- TEMPORARY fallbacks
-# Used ONLY while Task 2 (draw_ellipse) and Task 3 (fill_polygon) still raise
-# NotImplementedError, so the animation can be produced now. As soon as those
-# tasks are merged the code above calls them instead. Delete this section then.
 def _fallback_orbit(canvas, centre, radius):
     n = max(8, int(2 * math.pi * radius))
     ring = [(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)) for k in range(n)]

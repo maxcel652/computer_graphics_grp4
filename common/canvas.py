@@ -1,6 +1,4 @@
-"""Shared canvas (Task 1 owner). The ONLY place pixels are written.
-Convention: (0,0) is bottom-left, y increases upwards. Flipped only when saving/showing.
-Pillow is used only to create the image buffer and save it."""
+"""Shared pixel canvas. Coordinates use a bottom-left origin."""
 from PIL import Image
 
 WHITE = (255, 255, 255)
@@ -19,7 +17,7 @@ class Canvas:
     def set_pixel(self, x, y, colour=BLACK):
         x, y = int(x), int(y)
         if 0 <= x < self.width and 0 <= y < self.height:
-            self._img.putpixel((x, self.height - 1 - y), colour)  # y-up -> image rows
+            self._img.putpixel((x, self.height - 1 - y), colour)
 
     def get_pixel(self, x, y):
         if 0 <= x < self.width and 0 <= y < self.height:

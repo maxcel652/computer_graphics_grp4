@@ -27,7 +27,7 @@ def draw_canvas_border(canvas):
 
 
 def _draw_segment(canvas, x0, y0, x1, y1, colour):
-    """Integer Bresenham helper using Canvas.set_pixel only (keeps Task 3 standalone)."""
+    """Rasterize a segment with integer Bresenham steps."""
     dx = abs(x1 - x0)
     dy = abs(y1 - y0)
     sx = 1 if x0 < x1 else -1
@@ -58,7 +58,6 @@ def _draw_closed_poly(canvas, vertices, colour):
 def main():
     big_star = [(x * 20, y * 20) for x, y in STAR]
 
-    # Verify the brief's exact star test values
     eo_pixels = scanline_fill_pixels(STAR, EVEN_ODD)
     nz_pixels = scanline_fill_pixels(STAR, NON_ZERO)
     wn = winding_number(STAR, (10, 9))
@@ -66,7 +65,6 @@ def main():
     print(f"(10, 9) in even-odd fill: {(10, 9) in eo_pixels}")
     print(f"(10, 9) in non-zero fill: {(10, 9) in nz_pixels}")
 
-    # 1 & 2. Solid star with even-odd vs non-zero rules
     for rule in (EVEN_ODD, NON_ZERO):
         c = Canvas(420, 400)
         fill_polygon(c, big_star, RED, rule=rule, pattern=solid)
@@ -75,21 +73,18 @@ def main():
         c.save(out_path)
         print(f"saved {out_path}")
 
-    # 3. Checkerboard pattern fill (non-zero)
     c_chk = Canvas(420, 400)
     fill_polygon(c_chk, big_star, BLUE, rule=NON_ZERO, pattern=checkerboard)
     draw_canvas_border(c_chk)
     c_chk.save("output/task3_star_checkerboard.png")
     print("saved output/task3_star_checkerboard.png")
 
-    # 4. Diagonal hatching pattern fill (non-zero)
     c_hatch = Canvas(420, 400)
     fill_polygon(c_hatch, big_star, GREEN, rule=NON_ZERO, pattern=hatching)
     draw_canvas_border(c_hatch)
     c_hatch.save("output/task3_star_hatching.png")
     print("saved output/task3_star_hatching.png")
 
-    # 5. Iterative span seed fill on a concave U-shape with an inner island
     c_seed = Canvas(400, 360)
     outer_u = [
         (50, 50), (350, 50), (350, 300), (260, 300),

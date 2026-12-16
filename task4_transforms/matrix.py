@@ -1,13 +1,6 @@
-"""Task 4 - 3x3 homogeneous matrices (needed EARLY by tasks 2, 5, 6).
-Matrices are lists of 3 lists of 3 numbers.
+"""2D affine transforms using 3x3 homogeneous-coordinate matrices.
 
-A point (x, y) is written as the column vector [x, y, 1]. A matrix M moves it to
-M . [x, y, 1]. Because the third row is always [0, 0, 1], every 2D transformation
-(translate, rotate, scale, shear, reflect) is one 3x3 matrix, and a sequence of
-them is just their product.
-
-Order rule used everywhere in this project:
-    compose(A, B, C) = A . B . C   ->  C is applied to the point FIRST, then B, then A.
+Points are column vectors. In compose(A, B, C), C is applied first.
 """
 import math
 
@@ -16,7 +9,6 @@ def identity():
     return [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 
 
-# ---------------------------------------------------------------- basic matrices
 def translation(tx, ty):
     """Move by (tx, ty)."""
     return [[1, 0, tx],
@@ -53,7 +45,6 @@ def reflection_x():
             [0,  0, 1]]
 
 
-# ---------------------------------------------------------------- operations
 def multiply(a, b):
     """Matrix product a . b: entry [i][j] = sum over k of a[i][k] * b[k][j]."""
     return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)]
@@ -69,10 +60,7 @@ def compose(*matrices):
 
 
 def inverse(m):
-    """Inverse of ONE matrix [[a, b, tx], [c, d, ty], [0, 0, 1]].
-    Invert the 2x2 part [[a, b], [c, d]], then undo the translation with it.
-    (For the basic matrices this gives the familiar results:
-     T(tx,ty)^-1 = T(-tx,-ty), R(t)^-1 = R(-t), S(sx,sy)^-1 = S(1/sx,1/sy).)"""
+    """Invert an affine transform, raising ValueError when it is singular."""
     a, b, tx = m[0]
     c, d, ty = m[1]
     det = a * d - b * c
@@ -101,22 +89,12 @@ def apply_all(m, points): return [apply(m, p) for p in points]
 
 
 def reflect_about_line(m, c):
-    """Reflect about y = m x + c:  T(0,c) . R(theta) . Ref_x . R(-theta) . T(0,-c), tan(theta)=m.
-    Test: m=1, c=1 -> [[0,1,-1],[1,0,1],[0,0,1]]; (4,1)->(0,5).
-
-    Read right to left (the order in which the point meets them):
-      T(0,-c)   slide everything down so the line passes through the origin
-      R(-theta) turn it so the line lies on the x axis
-      Ref_x     reflect about the x axis (now the same as reflecting about the line)
-      R(theta)  turn back
-      T(0,c)    slide back up
-    """
+    """Reflect across y = m*x + c using translation, rotation, and x reflection."""
     theta = math.atan(m)
     return compose(translation(0, c), rotation(theta), reflection_x(),
                    rotation(-theta), translation(0, -c))
 
 
-# ---------------------------------------------------------------- printing helpers
 def clean(m, digits=10):
     """Round away floating-point noise (e.g. 6.1e-17 -> 0.0) for printing."""
     return [[round(v, digits) + 0.0 for v in row] for row in m]

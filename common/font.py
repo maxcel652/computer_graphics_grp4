@@ -1,6 +1,5 @@
 """Small 5x7 bitmap font drawn one pixel at a time."""
 
-# Store each glyph from its top row down to its bottom row.
 _GLYPHS = {
     "0": ("01110", "10001", "10011", "10101", "11001", "10001", "01110"),
     "1": ("00100", "01100", "00100", "00100", "00100", "00100", "01110"),
@@ -49,7 +48,6 @@ _GLYPHS = {
     " ": ("00000", "00000", "00000", "00000", "00000", "00000", "00000"),
 }
 
-# Draw lowercase letters with their own bitmap shapes.
 _GLYPHS.update({
     "a": ("00000", "00000", "01110", "00001", "01111", "10001", "01111"),
     "b": ("10000", "10000", "10110", "11001", "10001", "10001", "11110"),
@@ -81,20 +79,17 @@ _GLYPHS.update({
 
 
 def _check_scale(scale):
-    # Require a positive whole-number scale.
     if not isinstance(scale, int) or scale < 1:
         raise ValueError("font scale must be a positive integer")
 
 
 def text_width(text, scale=1):
     """Return the width of text, including one-column spaces between glyphs."""
-    # Check that every character can be drawn.
     _check_scale(scale)
     for character in text:
         if character not in _GLYPHS:
             raise ValueError(f"unsupported font character: {character!r}")
 
-    # Each glyph uses five columns and all but the last add a gap.
     if not text:
         return 0
     return (len(text) * 6 - 1) * scale
@@ -102,21 +97,16 @@ def text_width(text, scale=1):
 
 def draw_text(canvas, x, y, text, colour=(0, 0, 0), scale=1):
     """Draw text from its bottom-left corner using Canvas.set_pixel only."""
-    # Check the requested size and characters before drawing.
     _check_scale(scale)
     text_width(text, scale)
 
-    # Draw each glyph from left to right.
     for character_index, character in enumerate(text):
         glyph = _GLYPHS[character]
         glyph_x = x + character_index * 6 * scale
 
-        # Visit each row from the top of the glyph to its bottom.
         for row_index, row in enumerate(glyph):
-            # Visit each column from left to right.
             for column_index, bit in enumerate(row):
                 if bit == "1":
-                    # Expand one font pixel into a scale-by-scale block.
                     for dy in range(scale):
                         for dx in range(scale):
                             canvas.set_pixel(
